@@ -14,7 +14,9 @@
 
 ### Stability and Layout Fixes
 - Replaced the Home version action sheet with a searchable, scrollable profile picker.
+- Cached profile search results so large profile lists are not rescanned for every table row.
 - Kept Home profile selection independent from the legacy toolbar text-field picker.
+- Forced a tiled iPad split layout so the dashboard receives the width remaining beside the visible sidebar.
 - Adapted launch controls, metadata cards, and feature cards to the available iPad content width.
 - Scaled the sidebar width to the current window size.
 - Avoided repeated hero-art layout work when the dashboard size has not changed.
