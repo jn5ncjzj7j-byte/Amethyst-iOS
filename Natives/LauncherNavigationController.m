@@ -518,7 +518,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     NSInteger count = [self pickerView:pickerView numberOfRowsInComponent:component];
     if (row < 0 || row >= count) return;
     self.profileSelectedAt = (int)row;
-    ((UIImageView *)self.versionTextField.leftView).image = [pickerView imageAtRow:row column:component];
+    ((UIImageView *)self.versionTextField.leftView).image = [UIImage imageNamed:@"DefaultProfile"];
     self.versionTextField.text = [self pickerView:pickerView titleForRow:row forComponent:component];
     if (self.versionTextField.text.length > 0) {
         PLProfiles.current.selectedProfileName = self.versionTextField.text;
