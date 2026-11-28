@@ -259,6 +259,15 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         return;
     }
 
+    NSDictionary *selectedProfile = PLProfiles.current.profiles[self.versionTextField.text];
+    NSString *selectedVersionId = selectedProfile[@"lastVersionId"];
+    if (![selectedVersionId isKindOfClass:NSString.class] || selectedVersionId.length == 0) {
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Select a version" message:@"Choose a valid Minecraft version before launching." preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+        [self presentViewController:alert animated:YES completion:nil];
+        return;
+    }
+
     if (BaseAuthenticator.current == nil) {
         // Present the account selector if none selected
         UIViewController *view = [(UINavigationController *)self.splitViewController.viewControllers[0]
@@ -309,6 +318,24 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     self.toolbarHidden = NO;
     [self.view layoutIfNeeded];
     [self.versionTextField becomeFirstResponder];
+}
+
+- (void)selectProfileNamed:(NSString *)name {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self selectProfileNamed:name];
+        });
+        return;
+    }
+    NSDictionary *profile = PLProfiles.current.profiles[name];
+    if (![profile isKindOfClass:NSDictionary.class]) return;
+    PLProfiles.current.selectedProfileName = name;
+    self.versionTextField.text = name;
+    self.profileSelectedAt = (int)[PLProfiles.current.profiles.allKeys indexOfObject:name];
+    UIViewController *home = self.viewControllers.lastObject;
+    if ([home isKindOfClass:LauncherHomeViewController.class]) {
+        [(LauncherHomeViewController *)home refreshProfileInformation];
+    }
 }
 
 - (void)showHomeVersionPickerFrom:(UIButton *)sender {
