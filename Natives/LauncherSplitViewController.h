@@ -7,4 +7,7 @@
 @property(nonatomic, strong) id launcherMouseConnectObserver;
 @property(nonatomic, strong) id launcherMouseDisconnectObserver;
 
+- (UIBarButtonItem *)sidebarToggleButtonItem;
+- (void)toggleSidebar;
+
 @end
