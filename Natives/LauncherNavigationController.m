@@ -560,14 +560,23 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     return PLProfiles.current.profiles.count;
 }
 
-- (NSString *)pickerView:(UIPickerView *)pickerView titleForRow:(NSInteger)row forComponent:(NSInteger)component {
-    return PLProfiles.current.profiles.allValues[row][@"name"];
+- (NSString *)pickerView:(PLPickerView *)pickerView titleForRow:(NSInteger)row forComponent:(NSInteger)component {
+    NSArray *profiles = PLProfiles.current.profiles.allValues;
+    if (row < 0 || row >= profiles.count) return @"";
+    id name = profiles[row][@"name"];
+    return [name isKindOfClass:NSString.class] ? name : @"Unknown profile";
 }
 
-- (void)pickerView:(UIPickerView *)pickerView enumerateImageView:(UIImageView *)imageView forRow:(NSInteger)row forComponent:(NSInteger)component {
+- (void)pickerView:(PLPickerView *)pickerView enumerateImageView:(UIImageView *)imageView forRow:(NSInteger)row forComponent:(NSInteger)component {
+    NSArray *profiles = PLProfiles.current.profiles.allValues;
+    if (row < 0 || row >= profiles.count) {
+        imageView.image = [UIImage imageNamed:@"DefaultProfile"];
+        return;
+    }
     UIImage *fallbackImage = [[UIImage imageNamed:@"DefaultProfile"] _imageWithSize:CGSizeMake(40, 40)];
-    NSString *urlString = PLProfiles.current.profiles.allValues[row][@"icon"];
-    [imageView setImageWithURL:[NSURL URLWithString:urlString] placeholderImage:fallbackImage];
+    id rawURL = profiles[row][@"icon"];
+    NSURL *url = [rawURL isKindOfClass:NSString.class] ? [NSURL URLWithString:rawURL] : nil;
+    [imageView setImageWithURL:url placeholderImage:fallbackImage];
 }
 
 - (void)versionClosePicker {
