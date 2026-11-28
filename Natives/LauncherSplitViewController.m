@@ -5,6 +5,7 @@
 #import "LauncherPreferences.h"
 #import "utils.h"
 #import <GameController/GameController.h>
+#import <math.h>
 
 extern NSMutableDictionary *prefDict;
 
@@ -198,6 +199,10 @@ static UIImage *AMOutlinedCursorImage(UIImage *image, UIColor *tintColor, CGFloa
 
 - (void)applyLayoutForSize:(CGSize)size initial:(BOOL)initial {
     if (size.width <= 0 || size.height <= 0) return;
+    CGFloat sidebarWidth = MIN(280, MAX(220, size.width * 0.22));
+    if (fabs(self.preferredPrimaryColumnWidth - sidebarWidth) > 0.5) {
+        self.preferredPrimaryColumnWidth = sidebarWidth;
+    }
     BOOL isPortrait = size.height > size.width;
     BOOL hideSidebar = getPrefBool(@"general.hidden_sidebar");
     UISplitViewControllerSplitBehavior behavior = isPortrait ?
