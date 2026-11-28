@@ -13,13 +13,18 @@
 - Return to the Home layout after confirming a version selection.
 
 ### Stability and Layout Fixes
+- Replaced the Home version action sheet with a searchable, scrollable profile picker.
+- Kept Home profile selection independent from the legacy toolbar text-field picker.
+- Adapted launch controls, metadata cards, and feature cards to the available iPad content width.
+- Scaled the sidebar width to the current window size.
+- Avoided repeated hero-art layout work when the dashboard size has not changed.
+- Guarded version-picker rows against profile-list changes and missing icon URLs.
+- Validated the selected profile before starting a Minecraft launch.
 - Corrected the iPad split layout so the sidebar no longer covers the Home dashboard.
 - Prevented repeated account refresh and queued layout work during navigation.
-- Stabilized version-picker presentation and guarded empty or invalid profile rows.
 - Fixed account switcher sizing and text clipping.
 - Restored the NEXA header mark when the sidebar is collapsed.
 - Standardized touch handling for the redesigned launcher controls.
-
 ## 1.1 (Development)
 
 ### NEXA Launcher Interface
