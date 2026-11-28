@@ -295,12 +295,7 @@
         [versionChevron.widthAnchor constraintEqualToConstant:12],
         [versionChevron.heightAnchor constraintEqualToConstant:9]
     ]];
-    if (@available(iOS 14.0, *)) {
-        self.versionButton.showsMenuAsPrimaryAction = YES;
-        self.versionButton.menu = [self makeVersionMenu];
-    } else {
-        [self.versionButton addTarget:self action:@selector(selectVersion) forControlEvents:UIControlEventTouchUpInside];
-    }
+    [self.versionButton addTarget:self action:@selector(selectVersion) forControlEvents:UIControlEventTouchUpInside];
 
     UIButton *play = [UIButton buttonWithType:UIButtonTypeCustom];
     play.translatesAutoresizingMaskIntoConstraints = NO;
@@ -493,38 +488,7 @@
     [sidebarViewController openOptionAtIndex:3];
 }
 
-- (UIMenu *)makeVersionMenu API_AVAILABLE(ios(14.0)) {
-    NSDictionary *profiles = PLProfiles.current.profiles;
-    NSArray<NSString *> *names = [[profiles allKeys] sortedArrayUsingSelector:@selector(localizedStandardCompare:)];
-    NSMutableArray<UIMenuElement *> *actions = [NSMutableArray arrayWithCapacity:MAX(names.count, 1)];
-    __weak typeof(self) weakSelf = self;
-    for (NSString *name in names) {
-        NSDictionary *profile = profiles[name];
-        NSString *version = [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @"Unknown version";
-        BOOL isSelected = [name isEqualToString:PLProfiles.current.selectedProfileName];
-        NSString *title = [NSString stringWithFormat:@"%@%@  ·  %@", isSelected ? @"✓  " : @"", name, version];
-        UIAction *action = [UIAction actionWithTitle:title image:[UIImage systemImageNamed:@"cube.fill"] identifier:name handler:^(UIAction *selectedAction) {
-            [weakSelf selectProfileFromVersionMenu:name];
-        }];
-        [actions addObject:action];
-    }
-    if (actions.count == 0) {
-        UIAction *emptyAction = [UIAction actionWithTitle:@"No profiles available" image:nil identifier:@"nexa.no-profiles" handler:^(__kindof UIAction *action) {}];
-        emptyAction.attributes = UIMenuElementAttributesDisabled;
-        [actions addObject:emptyAction];
-    }
-    return [UIMenu menuWithTitle:@"Select Minecraft version" children:actions];
-}
-
-- (void)selectProfileFromVersionMenu:(NSString *)name {
-    LauncherNavigationController *navigation = (LauncherNavigationController *)self.splitViewController.viewControllers.lastObject;
-    [navigation selectProfileNamed:name];
-}
-
 - (void)refreshProfileInformation {
-    if (@available(iOS 14.0, *)) {
-        self.versionButton.menu = [self makeVersionMenu];
-    }
     NSString *profileName = PLProfiles.current.selectedProfileName ?: @"Default";
     NSDictionary *profile = PLProfiles.current.profiles[profileName];
     NSString *version = profile[@"lastVersionId"] ?: @"Choose a version";
