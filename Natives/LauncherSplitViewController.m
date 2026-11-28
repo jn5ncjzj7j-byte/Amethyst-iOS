@@ -203,24 +203,18 @@ static UIImage *AMOutlinedCursorImage(UIImage *image, UIColor *tintColor, CGFloa
     if (fabs(self.preferredPrimaryColumnWidth - sidebarWidth) > 0.5) {
         self.preferredPrimaryColumnWidth = sidebarWidth;
     }
-    BOOL isPortrait = size.height > size.width;
     BOOL hideSidebar = getPrefBool(@"general.hidden_sidebar");
-    UISplitViewControllerSplitBehavior behavior = isPortrait ?
-        UISplitViewControllerSplitBehaviorOverlay :
-        UISplitViewControllerSplitBehaviorTile;
-    if (self.preferredSplitBehavior != behavior) {
-        self.preferredSplitBehavior = behavior;
+    BOOL sidebarIsVisible = self.displayMode != UISplitViewControllerDisplayModeSecondaryOnly;
+    if (self.preferredSplitBehavior != UISplitViewControllerSplitBehaviorTile) {
+        self.preferredSplitBehavior = UISplitViewControllerSplitBehaviorTile;
     }
     if (hideSidebar) {
         if (self.preferredDisplayMode != UISplitViewControllerDisplayModeSecondaryOnly) {
             self.preferredDisplayMode = UISplitViewControllerDisplayModeSecondaryOnly;
         }
-    } else if (initial) {
-        UISplitViewControllerDisplayMode mode = isPortrait ?
-            UISplitViewControllerDisplayModeOneOverSecondary :
-            UISplitViewControllerDisplayModeOneBesideSecondary;
-        if (self.preferredDisplayMode != mode) {
-            self.preferredDisplayMode = mode;
+    } else if (initial || sidebarIsVisible) {
+        if (self.preferredDisplayMode != UISplitViewControllerDisplayModeOneBesideSecondary) {
+            self.preferredDisplayMode = UISplitViewControllerDisplayModeOneBesideSecondary;
         }
     }
 }
