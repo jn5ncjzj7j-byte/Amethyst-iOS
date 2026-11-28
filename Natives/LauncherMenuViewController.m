@@ -501,13 +501,11 @@
     for (NSString *name in names) {
         NSDictionary *profile = profiles[name];
         NSString *version = [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @"Unknown version";
-        NSString *title = [NSString stringWithFormat:@"%@  ·  %@", name, version];
-        UIAction *action = [UIAction actionWithTitle:title image:[UIImage systemImageNamed:@"cube.fill"] identifier:name handler:^(__kindof UIAction *selectedAction) {
+        BOOL isSelected = [name isEqualToString:PLProfiles.current.selectedProfileName];
+        NSString *title = [NSString stringWithFormat:@"%@%@  ·  %@", isSelected ? @"✓  " : @"", name, version];
+        UIAction *action = [UIAction actionWithTitle:title image:[UIImage systemImageNamed:@"cube.fill"] identifier:name handler:^(UIAction *selectedAction) {
             [weakSelf selectProfileFromVersionMenu:name];
         }];
-        if ([name isEqualToString:PLProfiles.current.selectedProfileName]) {
-            action.state = UIMenuElementStateOn;
-        }
         [actions addObject:action];
     }
     if (actions.count == 0) {
