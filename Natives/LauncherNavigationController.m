@@ -94,7 +94,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
-    NSArray<NSString *> *names = self.visibleProfileNames;
+    NSArray<NSString *> *names = self.visibleNames;
     if (indexPath.row >= names.count) return;
     NSString *name = names[indexPath.row];
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
