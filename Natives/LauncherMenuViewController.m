@@ -520,7 +520,10 @@
         if (self.metadataRow.axis != metadataAxis) self.metadataRow.axis = metadataAxis;
         if (self.featureRow.axis != featureAxis) self.featureRow.axis = featureAxis;
         CGFloat accountWidth = MIN(220, MAX(150, availableWidth * 0.28));
-        sidebarViewController.accountButton.frame = CGRectMake(0, 0, accountWidth, 46);
+        CGRect accountFrame = CGRectMake(0, 0, accountWidth, 46);
+        if (!CGRectEqualToRect(sidebarViewController.accountButton.frame, accountFrame)) {
+            sidebarViewController.accountButton.frame = accountFrame;
+        }
     }
 
     CGRect heroBounds = self.heroView.bounds;
