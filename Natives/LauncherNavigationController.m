@@ -311,6 +311,44 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     [self.versionTextField becomeFirstResponder];
 }
 
+- (void)showHomeVersionPickerFrom:(UIButton *)sender {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self showHomeVersionPickerFrom:sender];
+        });
+        return;
+    }
+    NSDictionary *profiles = PLProfiles.current.profiles;
+    NSArray<NSString *> *names = profiles.allKeys;
+    if (names.count == 0) {
+        UIAlertController *emptyAlert = [UIAlertController alertControllerWithTitle:@"No versions" message:@"Create a Minecraft profile first." preferredStyle:UIAlertControllerStyleAlert];
+        [emptyAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+        [self presentViewController:emptyAlert animated:YES completion:nil];
+        return;
+    }
+    UIAlertController *picker = [UIAlertController alertControllerWithTitle:@"Select Minecraft version" message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+    for (NSString *name in names) {
+        NSDictionary *profile = profiles[name];
+        NSString *version = profile[@"lastVersionId"] ?: @"Unknown version";
+        NSString *title = [NSString stringWithFormat:@"%@  ·  %@", name, version];
+        [picker addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            PLProfiles.current.selectedProfileName = name;
+            self.versionTextField.text = name;
+            self.profileSelectedAt = (int)[names indexOfObject:name];
+            UIImageView *iconView = (UIImageView *)self.versionTextField.leftView;
+            iconView.image = [UIImage imageNamed:@"DefaultProfile"];
+            UIViewController *home = self.viewControllers.lastObject;
+            if ([home isKindOfClass:LauncherHomeViewController.class]) {
+                [(LauncherHomeViewController *)home refreshProfileInformation];
+            }
+        }]];
+    }
+    [picker addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    picker.popoverPresentationController.sourceView = sender;
+    picker.popoverPresentationController.sourceRect = sender.bounds;
+    [self presentViewController:picker animated:YES completion:nil];
+}
+
 - (void)launchSelectedVersionFromHome:(UIButton *)sender {
     if (!self.versionTextField.hasText) {
         [self showVersionPicker];
