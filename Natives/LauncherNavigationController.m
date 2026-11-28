@@ -466,7 +466,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 
 - (void)launchSelectedVersionFromHome:(UIButton *)sender {
     if (!self.versionTextField.hasText) {
-        [self showVersionPicker];
+        [self showHomeVersionPickerFrom:sender];
         return;
     }
     [self performInstallOrShowDetails:sender];
