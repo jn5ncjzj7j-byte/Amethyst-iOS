@@ -4,6 +4,7 @@
 #import "ALTServerConnection.h"
 #import "HostManagerBridge.h"
 #import "LauncherNavigationController.h"
+#import "LauncherSplitViewController.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherNewsViewController.h"
 #import "LauncherPreferences.h"
@@ -871,7 +872,7 @@
         UIBarButtonItem *importItem = [[UIBarButtonItem alloc] initWithImage:[smallImage imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate] style:UIBarButtonItemStylePlain target:selected.vcArray[0] action:@selector(importLocalFile)];
         importItem.tintColor = UIColor.labelColor;
         importItem.accessibilityLabel = localize(@"preference.title.import_content", nil);
-        selected.vcArray[0].navigationItem.leftBarButtonItems = @[self.splitViewController.displayModeButtonItem, importItem];
+        selected.vcArray[0].navigationItem.leftBarButtonItems = @[[(LauncherSplitViewController *)self.splitViewController sidebarToggleButtonItem], importItem];
     } else {
         selected.vcArray[0].navigationItem.leftBarButtonItems = @[self.splitViewController.displayModeButtonItem];
     }
