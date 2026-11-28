@@ -25,6 +25,97 @@
 
 static void *ProgressObserverContext = &ProgressObserverContext;
 
+@interface NEXAVersionPickerViewController : UITableViewController <UISearchBarDelegate>
+@property(nonatomic) NSDictionary<NSString *, NSDictionary *> *profiles;
+@property(nonatomic) NSArray<NSString *> *profileNames;
+@property(nonatomic) NSString *selectedProfileName;
+@property(nonatomic) UISearchBar *searchBar;
+@property(nonatomic) UIView *searchHeader;
+@property(nonatomic, copy) void (^selectionHandler)(NSString *name);
+@end
+
+@implementation NEXAVersionPickerViewController
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"Select version";
+    self.view.backgroundColor = [UIColor colorWithRed:10.0/255.0 green:9.0/255.0 blue:23.0/255.0 alpha:1.0];
+    self.tableView.backgroundColor = self.view.backgroundColor;
+    self.tableView.separatorColor = [UIColor colorWithRed:54.0/255.0 green:43.0/255.0 blue:91.0/255.0 alpha:1.0];
+    self.tableView.rowHeight = 60;
+    self.tableView.keyboardDismissMode = UIScrollViewKeyboardDismissModeOnDrag;
+    self.searchBar = [UISearchBar new];
+    self.searchBar.delegate = self;
+    self.searchBar.searchBarStyle = UISearchBarStyleMinimal;
+    self.searchBar.placeholder = @"Search profiles";
+    self.searchBar.tintColor = [UIColor colorWithRed:190.0/255.0 green:145.0/255.0 blue:255.0/255.0 alpha:1.0];
+    self.searchBar.barTintColor = self.view.backgroundColor;
+    self.searchHeader = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.tableView.bounds.size.width, 56)];
+    self.searchBar.frame = self.searchHeader.bounds;
+    [self.searchHeader addSubview:self.searchBar];
+    self.tableView.tableHeaderView = self.searchHeader;
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    CGRect headerFrame = self.searchHeader.frame;
+    headerFrame.size.width = self.tableView.bounds.size.width;
+    if (!CGRectEqualToRect(headerFrame, self.searchHeader.frame)) {
+        self.searchHeader.frame = headerFrame;
+        self.searchBar.frame = self.searchHeader.bounds;
+        self.tableView.tableHeaderView = self.searchHeader;
+    }
+}
+
+- (NSArray<NSString *> *)visibleProfileNames {
+    NSString *query = self.searchBar.text ?: @"";
+    if (!query.length) return self.profileNames ?: @[];
+    return [self.profileNames filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSString *name, NSDictionary *bindings) {
+        NSDictionary *profile = self.profiles[name];
+        NSString *version = [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @"";
+        return [name localizedCaseInsensitiveContainsString:query] || [version localizedCaseInsensitiveContainsString:query];
+    }]];
+}
+
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
+    return self.visibleProfileNames.count;
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
+    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"nexa.profile"];
+    if (!cell) cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"nexa.profile"];
+    NSArray<NSString *> *names = self.visibleProfileNames;
+    if (indexPath.row >= names.count) return cell;
+    NSString *name = names[indexPath.row];
+    NSDictionary *profile = self.profiles[name];
+    NSString *version = [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @"Unknown version";
+    cell.backgroundColor = self.view.backgroundColor;
+    cell.contentView.backgroundColor = self.view.backgroundColor;
+    cell.textLabel.textColor = UIColor.whiteColor;
+    cell.textLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];
+    cell.detailTextLabel.textColor = [UIColor colorWithWhite:0.68 alpha:1.0];
+    cell.textLabel.text = name;
+    cell.detailTextLabel.text = version;
+    cell.accessoryType = [name isEqualToString:self.selectedProfileName] ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;
+    cell.tintColor = [UIColor colorWithRed:178.0/255.0 green:116.0/255.0 blue:255.0/255.0 alpha:1.0];
+    return cell;
+}
+
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
+    NSArray<NSString *> *names = self.visibleProfileNames;
+    if (indexPath.row >= names.count) return;
+    NSString *name = names[indexPath.row];
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    if (self.selectionHandler) self.selectionHandler(name);
+    [self dismissViewControllerAnimated:YES completion:nil];
+}
+
+- (void)searchBar:(UISearchBar *)searchBar textDidChange:(NSString *)searchText {
+    [self.tableView reloadData];
+}
+
+@end
+
 @interface LauncherNavigationController () <UIDocumentPickerDelegate, UIPickerViewDataSource, PLPickerViewDelegate, UIPopoverPresentationControllerDelegate> {
 }
 
@@ -345,34 +436,31 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         });
         return;
     }
-    NSDictionary *profiles = PLProfiles.current.profiles;
-    NSArray<NSString *> *names = profiles.allKeys;
+    NSDictionary *profiles = PLProfiles.current.profiles ?: @{};
+    NSArray<NSString *> *names = [[profiles allKeys] sortedArrayUsingSelector:@selector(localizedStandardCompare:)];
     if (names.count == 0) {
         UIAlertController *emptyAlert = [UIAlertController alertControllerWithTitle:@"No versions" message:@"Create a Minecraft profile first." preferredStyle:UIAlertControllerStyleAlert];
         [emptyAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
         [self presentViewController:emptyAlert animated:YES completion:nil];
         return;
     }
-    UIAlertController *picker = [UIAlertController alertControllerWithTitle:@"Select Minecraft version" message:nil preferredStyle:UIAlertControllerStyleActionSheet];
-    for (NSString *name in names) {
-        NSDictionary *profile = profiles[name];
-        NSString *version = profile[@"lastVersionId"] ?: @"Unknown version";
-        NSString *title = [NSString stringWithFormat:@"%@  ·  %@", name, version];
-        [picker addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-            PLProfiles.current.selectedProfileName = name;
-            self.versionTextField.text = name;
-            self.profileSelectedAt = (int)[names indexOfObject:name];
-            UIImageView *iconView = (UIImageView *)self.versionTextField.leftView;
-            iconView.image = [UIImage imageNamed:@"DefaultProfile"];
-            UIViewController *home = self.viewControllers.lastObject;
-            if ([home isKindOfClass:LauncherHomeViewController.class]) {
-                [(LauncherHomeViewController *)home refreshProfileInformation];
-            }
-        }]];
-    }
-    [picker addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
-    picker.popoverPresentationController.sourceView = sender;
-    picker.popoverPresentationController.sourceRect = sender.bounds;
+    NEXAVersionPickerViewController *picker = [[NEXAVersionPickerViewController alloc] initWithStyle:UITableViewStylePlain];
+    picker.profiles = profiles;
+    picker.profileNames = names;
+    picker.selectedProfileName = PLProfiles.current.selectedProfileName;
+    __weak typeof(self) weakSelf = self;
+    picker.selectionHandler = ^(NSString *name) {
+        [weakSelf selectProfileNamed:name];
+    };
+    picker.modalPresentationStyle = UIModalPresentationPopover;
+    NSUInteger visibleRows = MIN(names.count, 8);
+    picker.preferredContentSize = CGSizeMake(MIN(420, MAX(280, CGRectGetWidth(self.view.bounds) - 32)), 56 + visibleRows * 60);
+    UIPopoverPresentationController *popover = picker.popoverPresentationController;
+    popover.sourceView = sender;
+    popover.sourceRect = sender.bounds;
+    popover.permittedArrowDirections = UIPopoverArrowDirectionUp | UIPopoverArrowDirectionDown;
+    popover.delegate = self;
+    popover.backgroundColor = [UIColor colorWithRed:10.0/255.0 green:9.0/255.0 blue:23.0/255.0 alpha:1.0];
     [self presentViewController:picker animated:YES completion:nil];
 }
 
