@@ -79,7 +79,8 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     NSArray<NSString *> *names = self.visibleNames;
     if (indexPath.row >= names.count) return cell;
     NSString *name = names[indexPath.row];
-    NSDictionary *profile = self.profiles[name];
+    id rawProfile = self.profiles[name];
+    NSDictionary *profile = [rawProfile isKindOfClass:NSDictionary.class] ? rawProfile : @{};
     NSString *version = [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @"Unknown version";
     cell.backgroundColor = self.view.backgroundColor;
     cell.contentView.backgroundColor = self.view.backgroundColor;
@@ -108,7 +109,8 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         self.visibleNames = self.profileNames ?: @[];
     } else {
         self.visibleNames = [self.profileNames filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSString *name, NSDictionary *bindings) {
-            NSDictionary *profile = self.profiles[name];
+            id rawProfile = self.profiles[name];
+            NSDictionary *profile = [rawProfile isKindOfClass:NSDictionary.class] ? rawProfile : @{};
             NSString *version = [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @"";
             return [name localizedCaseInsensitiveContainsString:query] || [version localizedCaseInsensitiveContainsString:query];
         }]];
