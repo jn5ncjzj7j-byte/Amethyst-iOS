@@ -28,6 +28,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 @interface NEXAVersionPickerViewController : UITableViewController <UISearchBarDelegate>
 @property(nonatomic) NSDictionary<NSString *, NSDictionary *> *profiles;
 @property(nonatomic) NSArray<NSString *> *profileNames;
+@property(nonatomic) NSArray<NSString *> *visibleNames;
 @property(nonatomic) NSString *selectedProfileName;
 @property(nonatomic) UISearchBar *searchBar;
 @property(nonatomic) UIView *searchHeader;
@@ -44,6 +45,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     self.tableView.separatorColor = [UIColor colorWithRed:54.0/255.0 green:43.0/255.0 blue:91.0/255.0 alpha:1.0];
     self.tableView.rowHeight = 60;
     self.tableView.keyboardDismissMode = UIScrollViewKeyboardDismissModeOnDrag;
+    self.visibleNames = self.profileNames ?: @[];
     self.searchBar = [UISearchBar new];
     self.searchBar.delegate = self;
     self.searchBar.searchBarStyle = UISearchBarStyleMinimal;
@@ -67,24 +69,14 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     }
 }
 
-- (NSArray<NSString *> *)visibleProfileNames {
-    NSString *query = self.searchBar.text ?: @"";
-    if (!query.length) return self.profileNames ?: @[];
-    return [self.profileNames filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSString *name, NSDictionary *bindings) {
-        NSDictionary *profile = self.profiles[name];
-        NSString *version = [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @"";
-        return [name localizedCaseInsensitiveContainsString:query] || [version localizedCaseInsensitiveContainsString:query];
-    }]];
-}
-
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    return self.visibleProfileNames.count;
+    return self.visibleNames.count;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"nexa.profile"];
     if (!cell) cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"nexa.profile"];
-    NSArray<NSString *> *names = self.visibleProfileNames;
+    NSArray<NSString *> *names = self.visibleNames;
     if (indexPath.row >= names.count) return cell;
     NSString *name = names[indexPath.row];
     NSDictionary *profile = self.profiles[name];
@@ -111,6 +103,16 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 }
 
 - (void)searchBar:(UISearchBar *)searchBar textDidChange:(NSString *)searchText {
+    NSString *query = searchText ?: @"";
+    if (!query.length) {
+        self.visibleNames = self.profileNames ?: @[];
+    } else {
+        self.visibleNames = [self.profileNames filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSString *name, NSDictionary *bindings) {
+            NSDictionary *profile = self.profiles[name];
+            NSString *version = [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @"";
+            return [name localizedCaseInsensitiveContainsString:query] || [version localizedCaseInsensitiveContainsString:query];
+        }]];
+    }
     [self.tableView reloadData];
 }
 
