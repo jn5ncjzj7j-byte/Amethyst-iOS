@@ -55,6 +55,12 @@
 @property(nonatomic) CAGradientLayer *heroSkyLayer;
 @property(nonatomic) CAGradientLayer *heroHorizonLayer;
 @property(nonatomic) NSMutableArray<UIView *> *heroStars;
+@property(nonatomic) UIView *heroPlanet;
+@property(nonatomic) NSLayoutConstraint *heroPlanetCenterConstraint;
+@property(nonatomic) CGSize lastHeroLayoutSize;
+@property(nonatomic) UIStackView *launchRow;
+@property(nonatomic) UIStackView *metadataRow;
+@property(nonatomic) UIStackView *featureRow;
 @end
 
 @implementation LauncherHomeViewController
@@ -213,10 +219,12 @@
     [horizon.layer addSublayer:horizonGlow];
     [hero addSubview:planet];
     [hero addSubview:horizon];
+    self.heroPlanet = planet;
+    self.heroPlanetCenterConstraint = [planet.centerXAnchor constraintEqualToAnchor:hero.centerXAnchor constant:110];
     [NSLayoutConstraint activateConstraints:@[
         [planet.widthAnchor constraintEqualToConstant:300],
         [planet.heightAnchor constraintEqualToConstant:300],
-        [planet.centerXAnchor constraintEqualToAnchor:hero.centerXAnchor constant:110],
+        self.heroPlanetCenterConstraint,
         [planet.centerYAnchor constraintEqualToAnchor:hero.bottomAnchor constant:18],
         [horizon.leadingAnchor constraintEqualToAnchor:hero.leadingAnchor],
         [horizon.trailingAnchor constraintEqualToAnchor:hero.trailingAnchor],
@@ -287,7 +295,12 @@
         [versionChevron.widthAnchor constraintEqualToConstant:12],
         [versionChevron.heightAnchor constraintEqualToConstant:9]
     ]];
-    [self.versionButton addTarget:self action:@selector(selectVersion) forControlEvents:UIControlEventTouchUpInside];
+    if (@available(iOS 14.0, *)) {
+        self.versionButton.showsMenuAsPrimaryAction = YES;
+        self.versionButton.menu = [self makeVersionMenu];
+    } else {
+        [self.versionButton addTarget:self action:@selector(selectVersion) forControlEvents:UIControlEventTouchUpInside];
+    }
 
     UIButton *play = [UIButton buttonWithType:UIButtonTypeCustom];
     play.translatesAutoresizingMaskIntoConstraints = NO;
@@ -305,6 +318,7 @@
 
     [row addArrangedSubview:self.versionButton];
     [row addArrangedSubview:play];
+    self.launchRow = row;
     [self.contentStack addArrangedSubview:row];
     [self.versionButton.widthAnchor constraintGreaterThanOrEqualToAnchor:row.widthAnchor multiplier:0.52].active = YES;
     [play.heightAnchor constraintEqualToConstant:62].active = YES;
@@ -373,6 +387,7 @@
     self.runtimeValueLabel = runtimeValueLabel;
     self.rendererValueLabel = rendererValueLabel;
     self.ramValueLabel = ramValueLabel;
+    self.metadataRow = row;
     [self.contentStack addArrangedSubview:row];
 }
 
@@ -428,6 +443,7 @@
     [row addArrangedSubview:[self makeFeatureCard:@"Mods" subtitle:@"Manage mods" symbol:@"puzzlepiece.extension.fill" index:4]];
     [row addArrangedSubview:[self makeFeatureCard:@"Resource Packs" subtitle:@"Customize visuals" symbol:@"folder.fill" index:5]];
     [row addArrangedSubview:[self makeFeatureCard:@"Shaders" subtitle:@"Graphics settings" symbol:@"sparkles" index:6]];
+    self.featureRow = row;
     [self.contentStack addArrangedSubview:row];
 }
 
@@ -477,7 +493,40 @@
     [sidebarViewController openOptionAtIndex:3];
 }
 
+- (UIMenu *)makeVersionMenu API_AVAILABLE(ios(14.0)) {
+    NSDictionary *profiles = PLProfiles.current.profiles;
+    NSArray<NSString *> *names = [[profiles allKeys] sortedArrayUsingSelector:@selector(localizedStandardCompare:)];
+    NSMutableArray<UIMenuElement *> *actions = [NSMutableArray arrayWithCapacity:MAX(names.count, 1)];
+    __weak typeof(self) weakSelf = self;
+    for (NSString *name in names) {
+        NSDictionary *profile = profiles[name];
+        NSString *version = [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @"Unknown version";
+        NSString *title = [NSString stringWithFormat:@"%@  ·  %@", name, version];
+        UIAction *action = [UIAction actionWithTitle:title image:[UIImage systemImageNamed:@"cube.fill"] identifier:name handler:^(__kindof UIAction *selectedAction) {
+            [weakSelf selectProfileFromVersionMenu:name];
+        }];
+        if ([name isEqualToString:PLProfiles.current.selectedProfileName]) {
+            action.state = UIMenuElementStateOn;
+        }
+        [actions addObject:action];
+    }
+    if (actions.count == 0) {
+        UIAction *emptyAction = [UIAction actionWithTitle:@"No profiles available" image:nil identifier:@"nexa.no-profiles" handler:^(__kindof UIAction *action) {}];
+        emptyAction.attributes = UIMenuElementAttributesDisabled;
+        [actions addObject:emptyAction];
+    }
+    return [UIMenu menuWithTitle:@"Select Minecraft version" children:actions];
+}
+
+- (void)selectProfileFromVersionMenu:(NSString *)name {
+    LauncherNavigationController *navigation = (LauncherNavigationController *)self.splitViewController.viewControllers.lastObject;
+    [navigation selectProfileNamed:name];
+}
+
 - (void)refreshProfileInformation {
+    if (@available(iOS 14.0, *)) {
+        self.versionButton.menu = [self makeVersionMenu];
+    }
     NSString *profileName = PLProfiles.current.selectedProfileName ?: @"Default";
     NSDictionary *profile = PLProfiles.current.profiles[profileName];
     NSString *version = profile[@"lastVersionId"] ?: @"Choose a version";
@@ -499,17 +548,34 @@
     if (self.navigationItem.titleView != desiredTitleView) {
         self.navigationItem.titleView = desiredTitleView;
     }
+
+    CGFloat availableWidth = CGRectGetWidth(self.view.bounds);
+    if (availableWidth > 0) {
+        UILayoutConstraintAxis launchAxis = availableWidth < 620 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
+        UILayoutConstraintAxis metadataAxis = availableWidth < 680 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
+        UILayoutConstraintAxis featureAxis = availableWidth < 820 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
+        if (self.launchRow.axis != launchAxis) self.launchRow.axis = launchAxis;
+        if (self.metadataRow.axis != metadataAxis) self.metadataRow.axis = metadataAxis;
+        if (self.featureRow.axis != featureAxis) self.featureRow.axis = featureAxis;
+        CGFloat accountWidth = MIN(220, MAX(150, availableWidth * 0.28));
+        sidebarViewController.accountButton.frame = CGRectMake(0, 0, accountWidth, 46);
+    }
+
     CGRect heroBounds = self.heroView.bounds;
-    self.heroSkyLayer.frame = heroBounds;
-    self.heroHorizonLayer.frame = CGRectMake(0, 0, CGRectGetWidth(heroBounds), 52);
-    [self.heroStars enumerateObjectsUsingBlock:^(UIView *star, NSUInteger index, BOOL *stop) {
-        CGFloat x = (CGFloat)((index * 137 + 29) % 997) / 997.0;
-        CGFloat y = (CGFloat)((index * 83 + 17) % 211) / 270.0;
-        CGRect frame = star.frame;
-        frame.origin.x = x * CGRectGetWidth(heroBounds);
-        frame.origin.y = y * CGRectGetHeight(heroBounds);
-        star.frame = frame;
-    }];
+    if (!CGSizeEqualToSize(heroBounds.size, self.lastHeroLayoutSize)) {
+        self.lastHeroLayoutSize = heroBounds.size;
+        self.heroSkyLayer.frame = heroBounds;
+        self.heroHorizonLayer.frame = CGRectMake(0, 0, CGRectGetWidth(heroBounds), 52);
+        self.heroPlanetCenterConstraint.constant = MIN(110, MAX(0, CGRectGetWidth(heroBounds) * 0.18));
+        [self.heroStars enumerateObjectsUsingBlock:^(UIView *star, NSUInteger index, BOOL *stop) {
+            CGFloat x = (CGFloat)((index * 137 + 29) % 997) / 997.0;
+            CGFloat y = (CGFloat)((index * 83 + 17) % 211) / 270.0;
+            CGRect frame = star.frame;
+            frame.origin.x = x * CGRectGetWidth(heroBounds);
+            frame.origin.y = y * CGRectGetHeight(heroBounds);
+            star.frame = frame;
+        }];
+    }
 }
 
 - (void)viewWillAppear:(BOOL)animated {
