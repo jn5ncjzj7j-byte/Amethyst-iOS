@@ -313,7 +313,7 @@
 
 - (void)selectVersion {
     LauncherNavigationController *navigation = (LauncherNavigationController *)self.splitViewController.viewControllers.lastObject;
-    [navigation showVersionPicker];
+    [navigation showHomeVersionPickerFrom:self.versionButton];
 }
 
 - (void)playSelectedVersion:(UIButton *)sender {
