@@ -109,16 +109,13 @@ static UIImage *AMOutlinedCursorImage(UIImage *image, UIColor *tintColor, CGFloa
     return [UIPointerStyle hiddenPointerStyle];
 }
 
-- (void)viewDidAppear:(BOOL)animated {
-    [super viewDidAppear:animated];
-    if (!self.hasConfiguredInitialLayout) {
-        self.hasConfiguredInitialLayout = YES;
-        [self applyLayoutForSize:self.view.bounds.size initial:YES];
-    }
-}
-
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
+    CGSize size = self.view.bounds.size;
+    if (!self.hasConfiguredInitialLayout && size.width > 0 && size.height > 0) {
+        self.hasConfiguredInitialLayout = YES;
+        [self applyLayoutForSize:size initial:YES];
+    }
     [self.view bringSubviewToFront:self.launcherMousePointerView];
 }
 
