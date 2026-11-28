@@ -106,6 +106,24 @@ static UIImage *AMOutlinedCursorImage(UIImage *image, UIColor *tintColor, CGFloa
     [self refreshLauncherMousePointerAppearance];
 }
 
+- (UIBarButtonItem *)sidebarToggleButtonItem {
+    UIBarButtonItem *item = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"sidebar.left"] style:UIBarButtonItemStylePlain target:self action:@selector(toggleSidebar)];
+    item.accessibilityLabel = @"Toggle sidebar";
+    return item;
+}
+
+- (void)toggleSidebar {
+    self.preferredSplitBehavior = UISplitViewControllerSplitBehaviorTile;
+    BOOL sidebarHidden = self.displayMode == UISplitViewControllerDisplayModeSecondaryOnly;
+    if (sidebarHidden) {
+        self.preferredDisplayMode = UISplitViewControllerDisplayModeOneBesideSecondary;
+        [self showColumn:UISplitViewControllerColumnPrimary];
+    } else {
+        self.preferredDisplayMode = UISplitViewControllerDisplayModeSecondaryOnly;
+        [self hideColumn:UISplitViewControllerColumnPrimary];
+    }
+}
+
 - (UIPointerStyle *)pointerInteraction:(UIPointerInteraction *)interaction styleForRegion:(UIPointerRegion *)region {
     return [UIPointerStyle hiddenPointerStyle];
 }
