@@ -23,7 +23,7 @@
 
 static atomic_uint amethystRenderedFrames;
 
-void amethystRecordRenderedFrame(void) {
+__attribute__((visibility("default"), used)) void amethystRecordRenderedFrame(void) {
     atomic_fetch_add_explicit(&amethystRenderedFrames, 1, memory_order_relaxed);
 }
 
