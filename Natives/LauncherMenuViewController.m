@@ -58,6 +58,8 @@
 @property(nonatomic) NSMutableArray<UIView *> *heroStars;
 @property(nonatomic) UIView *heroPlanet;
 @property(nonatomic) NSLayoutConstraint *heroPlanetCenterConstraint;
+@property(nonatomic) NSLayoutConstraint *heroPlanetWidthConstraint;
+@property(nonatomic) NSLayoutConstraint *heroPlanetHeightConstraint;
 @property(nonatomic) CGSize lastHeroLayoutSize;
 @property(nonatomic) UIStackView *launchRow;
 @property(nonatomic) UIStackView *metadataRow;
@@ -221,10 +223,10 @@
     [hero addSubview:planet];
     [hero addSubview:horizon];
     self.heroPlanet = planet;
-    self.heroPlanetCenterConstraint = [planet.centerXAnchor constraintEqualToAnchor:hero.centerXAnchor constant:110];
+    self.heroPlanetCenterConstraint = [planet.centerXAnchor constraintEqualToAnchor:hero.centerXAnchor constant:0];
     [NSLayoutConstraint activateConstraints:@[
-        [planet.widthAnchor constraintEqualToConstant:300],
-        [planet.heightAnchor constraintEqualToConstant:300],
+        self.heroPlanetWidthConstraint = [planet.widthAnchor constraintEqualToConstant:300],
+        self.heroPlanetHeightConstraint = [planet.heightAnchor constraintEqualToConstant:300],
         self.heroPlanetCenterConstraint,
         [planet.centerYAnchor constraintEqualToAnchor:hero.bottomAnchor constant:18],
         [horizon.leadingAnchor constraintEqualToAnchor:hero.leadingAnchor],
@@ -533,6 +535,11 @@
         self.heroSkyLayer.frame = heroBounds;
         self.heroHorizonLayer.frame = CGRectMake(0, 0, CGRectGetWidth(heroBounds), 52);
         self.heroPlanetCenterConstraint.constant = MIN(110, MAX(0, CGRectGetWidth(heroBounds) * 0.18));
+        CGFloat planetSize = MIN(300, MAX(180, CGRectGetWidth(heroBounds) * 0.58));
+        self.heroPlanetWidthConstraint.constant = planetSize;
+        self.heroPlanetHeightConstraint.constant = planetSize;
+        self.heroPlanet.layer.cornerRadius = planetSize / 2.0;
+        self.heroPlanetCenterConstraint.constant = MIN(72, CGRectGetWidth(heroBounds) * 0.12);
         [self.heroStars enumerateObjectsUsingBlock:^(UIView *star, NSUInteger index, BOOL *stop) {
             CGFloat x = (CGFloat)((index * 137 + 29) % 997) / 997.0;
             CGFloat y = (CGFloat)((index * 83 + 17) % 211) / 270.0;
