@@ -55,6 +55,7 @@
 @property(nonatomic) UIView *heroView;
 @property(nonatomic) CAGradientLayer *heroSkyLayer;
 @property(nonatomic) CAGradientLayer *heroHorizonLayer;
+@property(nonatomic) CAGradientLayer *heroPlanetShadeLayer;
 @property(nonatomic) NSMutableArray<UIView *> *heroStars;
 @property(nonatomic) UIView *heroPlanet;
 @property(nonatomic) NSLayoutConstraint *heroPlanetCenterConstraint;
@@ -194,6 +195,7 @@
     planet.layer.shadowOffset = CGSizeZero;
 
     CAGradientLayer *planetShade = [CAGradientLayer layer];
+    self.heroPlanetShadeLayer = planetShade;
     planetShade.frame = CGRectMake(0, 0, 300, 300);
     planetShade.cornerRadius = 150;
     planetShade.colors = @[
@@ -539,6 +541,8 @@
         self.heroPlanetWidthConstraint.constant = planetSize;
         self.heroPlanetHeightConstraint.constant = planetSize;
         self.heroPlanet.layer.cornerRadius = planetSize / 2.0;
+        self.heroPlanetShadeLayer.frame = CGRectMake(0, 0, planetSize, planetSize);
+        self.heroPlanetShadeLayer.cornerRadius = planetSize / 2.0;
         self.heroPlanetCenterConstraint.constant = MIN(72, CGRectGetWidth(heroBounds) * 0.12);
         [self.heroStars enumerateObjectsUsingBlock:^(UIView *star, NSUInteger index, BOOL *stop) {
             CGFloat x = (CGFloat)((index * 137 + 29) % 997) / 997.0;
