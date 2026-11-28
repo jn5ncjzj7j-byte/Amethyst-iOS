@@ -83,10 +83,15 @@
     popoverController.sourceView = self;
     popoverController.sourceRect = self.frame;
 
-    UIViewController *showingVC = (id)self.nextResponder;
-    while (![showingVC isKindOfClass:UIViewController.class]) {
-        showingVC = (id)showingVC.nextResponder;
+    UIResponder *responder = self.nextResponder;
+    while (responder && ![responder isKindOfClass:UIViewController.class]) {
+        responder = responder.nextResponder;
     }
+    if (![responder isKindOfClass:UIViewController.class]) {
+        self.vc = nil;
+        return [super becomeFirstResponder];
+    }
+    UIViewController *showingVC = (UIViewController *)responder;
     [showingVC presentViewController:self.vc animated:YES completion:nil];
     if([self.delegate respondsToSelector:@selector(textFieldDidBeginEditing:)]) {
         [self.delegate textFieldDidBeginEditing:self];
