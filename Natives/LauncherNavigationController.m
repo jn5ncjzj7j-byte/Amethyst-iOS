@@ -103,17 +103,35 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     [self dismissViewControllerAnimated:YES completion:nil];
 }
 
+- (NSString *)normalizedSearchValue:(NSString *)value {
+    NSString *lower = (value ?: @"").lowercaseString;
+    NSMutableString *normalized = [NSMutableString stringWithCapacity:lower.length];
+    NSCharacterSet *separators = [NSCharacterSet characterSetWithCharactersInString:@" ._-/\\\\:"];
+    for (NSUInteger index = 0; index < lower.length; index++) {
+        unichar character = [lower characterAtIndex:index];
+        if (![separators characterIsMember:character]) {
+            [normalized appendFormat:@"%C", character];
+        }
+    }
+    return normalized;
+}
+
 - (void)searchBar:(UISearchBar *)searchBar textDidChange:(NSString *)searchText {
-    NSString *query = searchText ?: @"";
+    NSString *query = [self normalizedSearchValue:searchText];
     if (!query.length) {
         self.visibleNames = self.profileNames ?: @[];
     } else {
-        self.visibleNames = [self.profileNames filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSString *name, NSDictionary *bindings) {
+        NSMutableArray<NSString *> *matches = [NSMutableArray array];
+        for (NSString *name in self.profileNames) {
             id rawProfile = self.profiles[name];
             NSDictionary *profile = [rawProfile isKindOfClass:NSDictionary.class] ? rawProfile : @{};
             NSString *version = [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @"";
-            return [name localizedCaseInsensitiveContainsString:query] || [version localizedCaseInsensitiveContainsString:query];
-        }]];
+            NSString *searchable = [self normalizedSearchValue:[NSString stringWithFormat:@"%@ %@", name, version]];
+            if ([searchable containsString:query]) {
+                [matches addObject:name];
+            }
+        }
+        self.visibleNames = matches;
     }
     [self.tableView reloadData];
 }
