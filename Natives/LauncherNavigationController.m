@@ -119,6 +119,10 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     return normalized;
 }
 
+- (void)cancelPicker {
+    [self dismissViewControllerAnimated:YES completion:nil];
+}
+
 - (void)searchBar:(UISearchBar *)searchBar textDidChange:(NSString *)searchText {
     NSString *query = [self normalizedSearchValue:searchText];
     if (!query.length) {
@@ -481,7 +485,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     pickerNavigation.modalPresentationStyle = UIModalPresentationFormSheet;
     pickerNavigation.preferredContentSize = CGSizeMake(MIN(560, MAX(360, CGRectGetWidth(self.view.bounds) - 48)), MIN(680, 56 + MIN(names.count, 8) * 60 + 100));
     pickerNavigation.navigationBar.tintColor = [UIColor colorWithRed:190.0/255.0 green:145.0/255.0 blue:255.0/255.0 alpha:1.0];
-    picker.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(dismissViewControllerAnimated:completion:)];
+    picker.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:picker action:@selector(cancelPicker)];
     [self presentViewController:pickerNavigation animated:YES completion:nil];
 }
 
