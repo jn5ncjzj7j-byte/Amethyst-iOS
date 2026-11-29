@@ -872,7 +872,7 @@
     if (index < 3) self.lastSelectedIndex = (int)index;
     contentNavigationController.toolbarHidden = index != 1;
     selected.vcArray[0].navigationItem.rightBarButtonItem = self.accountBtnItem;
-    NSMutableArray<UIBarButtonItem *> *leftItems = [NSMutableArray arrayWithObject:[(LauncherSplitViewController *)self.splitViewController sidebarToggleButtonItem]];
+    NSMutableArray<UIBarButtonItem *> *leftItems = [NSMutableArray arrayWithObject:self.splitViewController.displayModeButtonItem];
     if ([selected.vcArray[0] respondsToSelector:@selector(importLocalFile)]) {
         UIImage *sourceImage = [UIImage imageNamed:@"ImportContent"];
         UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(24, 24)];
