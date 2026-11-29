@@ -77,6 +77,8 @@ static UIImage *AMOutlinedCursorImage(UIImage *image, UIColor *tintColor, CGFloa
     }
 
     self.delegate = self;
+    self.preferredSplitBehavior = UISplitViewControllerSplitBehaviorTile;
+    self.preferredDisplayMode = UISplitViewControllerDisplayModeOneBesideSecondary;
     UIPointerInteraction *systemPointerInteraction = [[UIPointerInteraction alloc] initWithDelegate:self];
     [self.view addInteraction:systemPointerInteraction];
 
