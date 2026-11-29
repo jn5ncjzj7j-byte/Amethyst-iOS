@@ -477,16 +477,12 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     picker.selectionHandler = ^(NSString *name) {
         [weakSelf selectProfileNamed:name];
     };
-    picker.modalPresentationStyle = UIModalPresentationPopover;
-    NSUInteger visibleRows = MIN(names.count, 8);
-    picker.preferredContentSize = CGSizeMake(MIN(420, MAX(280, CGRectGetWidth(self.view.bounds) - 32)), 56 + visibleRows * 60);
-    UIPopoverPresentationController *popover = picker.popoverPresentationController;
-    popover.sourceView = sender;
-    popover.sourceRect = sender.bounds;
-    popover.permittedArrowDirections = UIPopoverArrowDirectionUp | UIPopoverArrowDirectionDown;
-    popover.delegate = self;
-    popover.backgroundColor = [UIColor colorWithRed:10.0/255.0 green:9.0/255.0 blue:23.0/255.0 alpha:1.0];
-    [self presentViewController:picker animated:YES completion:nil];
+    UINavigationController *pickerNavigation = [[UINavigationController alloc] initWithRootViewController:picker];
+    pickerNavigation.modalPresentationStyle = UIModalPresentationFormSheet;
+    pickerNavigation.preferredContentSize = CGSizeMake(MIN(560, MAX(360, CGRectGetWidth(self.view.bounds) - 48)), MIN(680, 56 + MIN(names.count, 8) * 60 + 100));
+    pickerNavigation.navigationBar.tintColor = [UIColor colorWithRed:190.0/255.0 green:145.0/255.0 blue:255.0/255.0 alpha:1.0];
+    picker.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(dismissViewControllerAnimated:completion:)];
+    [self presentViewController:pickerNavigation animated:YES completion:nil];
 }
 
 - (void)launchSelectedVersionFromHome:(UIButton *)sender {
