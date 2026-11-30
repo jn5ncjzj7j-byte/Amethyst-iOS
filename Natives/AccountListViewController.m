@@ -19,6 +19,9 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    self.tableView.backgroundColor = UIColor.secondarySystemBackgroundColor;
+    self.tableView.separatorColor = UIColor.separatorColor;
+    self.view.backgroundColor = UIColor.secondarySystemBackgroundColor;
 
     if (self.accountList == nil) {
         self.accountList = [NSMutableArray array];
@@ -58,6 +61,9 @@
     if (indexPath.row == self.accountList.count) {
         cell.imageView.image = [UIImage imageNamed:@"IconAdd"];
         cell.textLabel.text = localize(@"login.option.add", nil);
+        cell.textLabel.textColor = UIColor.labelColor;
+        cell.backgroundColor = UIColor.secondarySystemBackgroundColor;
+        cell.contentView.backgroundColor = UIColor.secondarySystemBackgroundColor;
         return cell;
     }
 
@@ -75,6 +81,10 @@
         cell.detailTextLabel.text = selected[@"xboxGamertag"];
     }
 
+    cell.backgroundColor = UIColor.secondarySystemBackgroundColor;
+    cell.contentView.backgroundColor = UIColor.secondarySystemBackgroundColor;
+    cell.textLabel.textColor = UIColor.labelColor;
+    cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
     cell.imageView.contentMode = UIViewContentModeCenter;
     [cell.imageView setImageWithURL:[NSURL URLWithString:[selected[@"profilePicURL"] stringByReplacingOccurrencesOfString:@"\\/" withString:@"/"]] placeholderImage:[UIImage imageNamed:@"DefaultAccount"]];
 
