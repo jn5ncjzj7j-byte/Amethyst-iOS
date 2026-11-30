@@ -525,13 +525,14 @@
         if (fabs(self.homeScrollLeadingConstraint.constant - sidebarInset) > 0.5) {
             self.homeScrollLeadingConstraint.constant = sidebarInset;
         }
-        UILayoutConstraintAxis launchAxis = availableWidth < 620 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
-        UILayoutConstraintAxis metadataAxis = availableWidth < 680 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
-        UILayoutConstraintAxis featureAxis = availableWidth < 820 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
+        CGFloat effectiveWidth = MAX(0, availableWidth - sidebarInset);
+        UILayoutConstraintAxis launchAxis = effectiveWidth < 620 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
+        UILayoutConstraintAxis metadataAxis = effectiveWidth < 680 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
+        UILayoutConstraintAxis featureAxis = effectiveWidth < 820 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
         if (self.launchRow.axis != launchAxis) self.launchRow.axis = launchAxis;
         if (self.metadataRow.axis != metadataAxis) self.metadataRow.axis = metadataAxis;
         if (self.featureRow.axis != featureAxis) self.featureRow.axis = featureAxis;
-        CGFloat accountWidth = MIN(220, MAX(150, availableWidth * 0.28));
+        CGFloat accountWidth = MIN(220, MAX(150, effectiveWidth * 0.28));
         CGRect accountFrame = CGRectMake(0, 0, accountWidth, 46);
         if (!CGRectEqualToRect(sidebarViewController.accountButton.frame, accountFrame)) {
             sidebarViewController.accountButton.frame = accountFrame;
