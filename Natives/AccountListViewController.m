@@ -19,6 +19,9 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+    self.tableView.backgroundColor = [UIColor colorWithRed:8.0/255.0 green:9.0/255.0 blue:21.0/255.0 alpha:1.0];
+    self.tableView.separatorColor = [UIColor colorWithRed:54.0/255.0 green:43.0/255.0 blue:91.0/255.0 alpha:1.0];
 
     if (self.accountList == nil) {
         self.accountList = [NSMutableArray array];
@@ -55,6 +58,11 @@
         cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"cell"];
     }
 
+    cell.backgroundColor = self.tableView.backgroundColor;
+    cell.contentView.backgroundColor = self.tableView.backgroundColor;
+    cell.textLabel.textColor = UIColor.whiteColor;
+    cell.detailTextLabel.textColor = [UIColor colorWithWhite:0.68 alpha:1.0];
+    cell.tintColor = [UIColor colorWithRed:190.0/255.0 green:145.0/255.0 blue:255.0/255.0 alpha:1.0];
     if (indexPath.row == self.accountList.count) {
         cell.imageView.image = [UIImage imageNamed:@"IconAdd"];
         cell.textLabel.text = localize(@"login.option.add", nil);
