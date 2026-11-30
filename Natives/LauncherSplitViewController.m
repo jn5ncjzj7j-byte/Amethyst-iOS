@@ -29,7 +29,9 @@ extern NSMutableDictionary *prefDict;
     self.viewControllers = @[masterVc, detailVc];
     [self changeDisplayModeForSize:self.view.frame.size];
     
-    self.maximumPrimaryColumnWidth = self.view.bounds.size.width * 0.95;
+    self.minimumPrimaryColumnWidth = 260;
+    self.maximumPrimaryColumnWidth = 340;
+    self.preferredPrimaryColumnWidth = 300;
 }
 
 - (void)splitViewController:(UISplitViewController *)svc willChangeToDisplayMode:(UISplitViewControllerDisplayMode)displayMode {
@@ -57,6 +59,9 @@ extern NSMutableDictionary *prefDict;
             self.preferredDisplayMode = UISplitViewControllerDisplayModeSecondaryOnly;
         }
     }
+    self.minimumPrimaryColumnWidth = isPortrait ? 260 : 280;
+    self.maximumPrimaryColumnWidth = isPortrait ? 320 : 360;
+    self.preferredPrimaryColumnWidth = isPortrait ? 280 : 320;
     self.preferredSplitBehavior = isPortrait ?
         UISplitViewControllerSplitBehaviorOverlay :
         UISplitViewControllerSplitBehaviorTile;
