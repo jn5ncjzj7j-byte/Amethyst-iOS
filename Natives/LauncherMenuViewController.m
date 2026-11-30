@@ -1022,10 +1022,8 @@
 }
 
 - (void)displayProgress:(NSString *)status {
-    if (status == nil) {
-        [(UIActivityIndicatorView *)self.toolbarItems[0].customView stopAnimating];
-    } else {
-        self.toolbarItems[1].title = status;
+    if (status.length) {
+        NSLog(@"[Launcher] %@", status);
     }
 }
 
