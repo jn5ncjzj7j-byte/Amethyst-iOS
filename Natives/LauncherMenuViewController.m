@@ -65,6 +65,7 @@
 @property(nonatomic) UIStackView *launchRow;
 @property(nonatomic) UIStackView *metadataRow;
 @property(nonatomic) UIStackView *featureRow;
+@property(nonatomic) NSLayoutConstraint *homeScrollLeadingConstraint;
 @end
 
 @implementation LauncherHomeViewController
@@ -131,8 +132,9 @@
     self.contentStack.spacing = 16;
     [scrollView addSubview:self.contentStack];
 
+    self.homeScrollLeadingConstraint = [scrollView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor];
     [NSLayoutConstraint activateConstraints:@[
-        [scrollView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+        self.homeScrollLeadingConstraint,
         [scrollView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
         [scrollView.topAnchor constraintEqualToAnchor:self.view.topAnchor],
         [scrollView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
@@ -518,6 +520,12 @@
 
     CGFloat availableWidth = CGRectGetWidth(self.view.bounds);
     if (availableWidth > 0) {
+        BOOL sidebarOverlaysDetail = self.splitViewController.displayMode == UISplitViewControllerDisplayModeOneOverSecondary;
+        CGFloat sidebarInset = sidebarOverlaysDetail ? self.splitViewController.primaryColumnWidth : 0;
+        if (fabs(self.homeScrollLeadingConstraint.constant - sidebarInset) > 0.5) {
+            self.homeScrollLeadingConstraint.constant = sidebarInset;
+        }
+        [self.view layoutIfNeeded];
         UILayoutConstraintAxis launchAxis = availableWidth < 620 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
         UILayoutConstraintAxis metadataAxis = availableWidth < 680 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
         UILayoutConstraintAxis featureAxis = availableWidth < 820 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
@@ -707,15 +715,8 @@
     self.clockTimer = [NSTimer scheduledTimerWithTimeInterval:30 target:self selector:@selector(updateNexaClock) userInfo:nil repeats:YES];
 
     
-    self.navigationController.toolbarHidden = NO;
-    UIActivityIndicatorViewStyle indicatorStyle = UIActivityIndicatorViewStyleMedium;
-    UIActivityIndicatorView *toolbarIndicator = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:indicatorStyle];
-    [toolbarIndicator startAnimating];
-    self.toolbarItems = @[
-        [[UIBarButtonItem alloc] initWithCustomView:toolbarIndicator],
-        [[UIBarButtonItem alloc] init]
-    ];
-    self.toolbarItems[1].tintColor = UIColor.labelColor;
+    self.navigationController.toolbarHidden = YES;
+    self.toolbarItems = @[];
     
     // Setup the account button
     self.accountBtnItem = [self drawAccountButton];
