@@ -525,7 +525,6 @@
         if (fabs(self.homeScrollLeadingConstraint.constant - sidebarInset) > 0.5) {
             self.homeScrollLeadingConstraint.constant = sidebarInset;
         }
-        [self.view layoutIfNeeded];
         UILayoutConstraintAxis launchAxis = availableWidth < 620 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
         UILayoutConstraintAxis metadataAxis = availableWidth < 680 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
         UILayoutConstraintAxis featureAxis = availableWidth < 820 ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
