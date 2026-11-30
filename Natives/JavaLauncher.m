@@ -243,10 +243,18 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         // Setup AME_RENDERER
         NSString *renderer = [PLProfiles resolveKeyForCurrentProfile:@"renderer"];
         gameHasVulkanBackend = versionHasVulkanBackend(launchTarget[@"id"]) || versionHasVulkanBackend(launchTarget[@"inheritsFrom"]);
+        if (![renderer isKindOfClass:NSString.class]) {
+            NSLog(@"[JavaLauncher] Invalid renderer preference; using a supported default");
+            renderer = @"auto";
+        }
         if ([renderer isEqualToString:@"misg-rendered"]) {
             NSString *selectedBackend = gameHasVulkanBackend ? @RENDERER_NAME_MOLTENVK : @RENDERER_NAME_VK_ZINK;
             NSLog(@"[Misg Rendered] Selected %@ for %@", selectedBackend, launchTarget[@"id"] ?: launchTarget[@"inheritsFrom"] ?: @"unknown version");
             renderer = selectedBackend;
+        }
+        if (ame_renderer_from_name(renderer.UTF8String) == AME_RENDERER_UNKNOWN) {
+            NSLog(@"[JavaLauncher] Unknown renderer preference %@; using a supported default", renderer);
+            renderer = gameHasVulkanBackend ? @RENDERER_NAME_MOLTENVK : @"auto";
         }
         if (gameHasVulkanBackend && ame_renderer_from_name(renderer.UTF8String) == AME_RENDERER_AUTO) {
             renderer = @RENDERER_NAME_MOLTENVK;
@@ -284,6 +292,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
                 [MoltenVKConfig applyEnvironmentFromPreferences];
             }
 
+            setenv("AME_VULKAN_DRIVER", vulkanPath.UTF8String, 1);
             ame_vk_preflight_t pf = ame_vk_preflight(vulkanPath.UTF8String);
             if (pf.ok) {
                 NSLog(@"[Vulkan] %s Vulkan %u.%u.%u, %@", vulkanFile, pf.apiVersion >> 22, (pf.apiVersion >> 12) & 0x3ff, pf.apiVersion & 0xfff,
@@ -316,6 +325,17 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         // same default a game without lwjglVersion gets
         lwjgl = [AMLWJGLVersions selectForRequiredVersion:nil versionId:nil].version;
     }
+    NSError *directoryError = nil;
+    for (NSString *directory in @[
+        [gameDir stringByAppendingPathComponent:@"logs"],
+        [gameDir stringByAppendingPathComponent:@"crash-reports"]
+    ]) {
+        if (![fm createDirectoryAtPath:directory withIntermediateDirectories:YES attributes:nil error:&directoryError]) {
+            NSLog(@"[JavaLauncher] Could not prepare game log directory %@: %@", directory, directoryError.localizedDescription);
+            directoryError = nil;
+        }
+    }
+
     if (!lwjgl) {
         UIKit_returnToSplitView();
         showDialog(localize(@"Error", nil), @"No LWJGL versions are listed in lwjgl_versions.txt, the app bundle is incomplete.");
@@ -431,8 +451,10 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
             "<Configuration status=\"WARN\">\n"
             "<Appenders><Console name=\"Console\" target=\"SYSTEM_OUT\" direct=\"true\">\n"
             "<PatternLayout pattern=\"[%d{HH:mm:ss}] [%t/%level] (%logger{1}) %msg{nolookups}%n\"/>\n"
-            "</Console></Appenders>\n"
-            "<Loggers><Root level=\"info\"><AppenderRef ref=\"Console\"/></Root></Loggers>\n"
+            "</Console><File name=\"GameFile\" fileName=\"${sys:user.dir}/logs/latest.log\" append=\"false\">\n"
+            "<PatternLayout pattern=\"[%d{HH:mm:ss}] [%t/%level] (%logger{1}) %msg{nolookups}%n\"/>\n"
+            "</File></Appenders>\n"
+            "<Loggers><Root level=\"info\"><AppenderRef ref=\"Console\"/><AppenderRef ref=\"GameFile\"/></Root></Loggers>\n"
             "</Configuration>\n";
         if ([xml writeToFile:logCfg atomically:YES encoding:NSUTF8StringEncoding error:nil]) {
             margv[++margc] = [NSString stringWithFormat:@"-Dlog4j.configurationFile=%@", logCfg].UTF8String;
@@ -457,8 +479,10 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     ame_renderer_t lwjglVulkanKind = ame_renderer_from_name(getenv("AME_RENDERER"));
     NSString *bundledVulkan = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:
                                [@"Frameworks/" stringByAppendingString:[NSString stringWithUTF8String:ame_vulkan_library_file(lwjglVulkanKind)]]];
-    if ([fm fileExistsAtPath:bundledVulkan]) {
-        margv[++margc] = [NSString stringWithFormat:@"-Dame.vulkan.libpath=%@", bundledVulkan].UTF8String;
+    NSString *vulkanShim = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"Frameworks/libame_vulkan.dylib"];
+    NSString *vulkanLibrary = ame_renderer_is_vulkan_native(lwjglVulkanKind) && [fm fileExistsAtPath:vulkanShim] ? vulkanShim : bundledVulkan;
+    if ([fm fileExistsAtPath:vulkanLibrary]) {
+        margv[++margc] = [NSString stringWithFormat:@"-Dame.vulkan.libpath=%@", vulkanLibrary].UTF8String;
     }
 
     NSString *librariesPath = [NSString stringWithFormat:@"%@/libs", NSBundle.mainBundle.bundlePath];
